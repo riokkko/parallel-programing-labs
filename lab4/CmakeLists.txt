@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.28)
+project("labs" LANGUAGES CXX CUDA)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CUDA_STANDARD 17)
+set(CMAKE_CUDA_ARCHITECTURES 86)
+
+if(MSVC)
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/utf-8 /W4>)
+endif()
+
+add_executable(l4 l4.cpp maker.cpp multiply.cu)
+
+target_compile_options(l4 PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--allow-unsupported-compiler>)
+
+target_link_libraries(l4 PRIVATE CUDA::cudart)
+
+if(MSVC)
+    add_custom_command(TARGET l4 POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:l4>
+            $<TARGET_FILE_DIR:l4>
+        COMMAND_EXPAND_LISTS)
+endif()
